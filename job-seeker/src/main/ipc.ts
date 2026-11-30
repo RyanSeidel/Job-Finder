@@ -3,6 +3,11 @@ import { eq, desc } from 'drizzle-orm'
 import { db } from './db'
 import { applications, type NewApplication } from './db/schema'
 
+
+//
+// This is the Answer requests for information
+//
+
 // Each handler answers one named request from the window.
 export function registerIpc(): void {
   // Get all applications, newest first

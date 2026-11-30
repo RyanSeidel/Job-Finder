@@ -2,10 +2,7 @@ import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
-import { db } from './db'
-import { applications } from './db/schema'
-
-console.log('DB rows:', db.select().from(applications).all())
+import { registerIpc } from './ipc'
 
 function createWindow(): void {
   // Create the browser window.
@@ -56,6 +53,8 @@ app.whenReady().then(() => {
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
 
+  // Start answering database requests from the window (see ipc.ts)
+  registerIpc()
   createWindow()
 
   app.on('activate', function () {
@@ -74,5 +73,5 @@ app.on('window-all-closed', () => {
   }
 })
 
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and require them here.
+
+
