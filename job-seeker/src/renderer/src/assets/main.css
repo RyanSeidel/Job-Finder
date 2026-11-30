@@ -53,3 +53,9 @@ textarea { padding: 6px 10px; border-radius: 6px; border: 1px solid #444; backgr
 .handle { float: right; cursor: grab; opacity: 0.5; padding: 0 4px; user-select: none; }
 .handle:active { cursor: grabbing; }
 .column.over { outline: 2px dashed #6988e6; }
+
+/* Header: title on the left, Gmail status on the right */
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+.header h1 { margin: 0; }
+.gmail { display: flex; align-items: center; gap: 8px; font-size: 14px; flex-wrap: wrap; }
+.error { color: #f87171; font-size: 12px; width: 100%; }

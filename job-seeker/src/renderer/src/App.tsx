@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { DndContext, type DragEndEvent } from '@dnd-kit/core'
 import type { Application, NewApplication, Status } from '../../main/db/schema'
 import Column from './components/Column'
+import GmailPanel from './components/GmailPanel'
 import JobCard from './components/JobCard'
 import Stats from './components/Stats'
 
@@ -73,7 +74,10 @@ function App(): React.JSX.Element {
 
   return (
     <div>
-      <h1>Job Finder</h1>
+      <header className="header">
+        <h1>Job Finder</h1>
+        <GmailPanel />
+      </header>
 
       <form className="add-form" onSubmit={handleAdd}>
         <input placeholder="Company" value={company} onChange={(e) => setCompany(e.target.value)} />

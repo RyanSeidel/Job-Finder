@@ -2,7 +2,7 @@ import { ipcMain } from 'electron'
 import { eq, desc } from 'drizzle-orm'
 import { db } from './db'
 import { applications, type NewApplication } from './db/schema'
-
+import { connectGmail, disconnectGmail, gmailStatus } from './gmail/auth'
 
 //
 // This is the Answer requests for information
@@ -40,4 +40,9 @@ export function registerIpc(): void {
   ipcMain.handle('apps:delete', (_event, id: number) => {
     db.delete(applications).where(eq(applications.id, id)).run()
   })
+
+  // Gmail: is it connected (and as whom), sign in, sign out
+  ipcMain.handle('gmail:status', () => gmailStatus())
+  ipcMain.handle('gmail:connect', () => connectGmail())
+  ipcMain.handle('gmail:disconnect', () => disconnectGmail())
 }
