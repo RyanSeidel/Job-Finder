@@ -3,6 +3,7 @@ import { DndContext, type DragEndEvent } from '@dnd-kit/core'
 import type { Application, NewApplication, Status } from '../../main/db/schema'
 import Column from './components/Column'
 import GmailPanel from './components/GmailPanel'
+import Inbox from './components/Inbox'
 import JobCard from './components/JobCard'
 import Stats from './components/Stats'
 
@@ -15,6 +16,7 @@ function App(): React.JSX.Element {
   const [role, setRole] = useState('')
   const [url, setUrl] = useState('')
   const [query, setQuery] = useState('')
+  const [view, setView] = useState<'board' | 'inbox'>('board') // which tab is showing
 
   async function refresh(): Promise<void> {
     setApps(await window.api.listApplications())
@@ -79,42 +81,65 @@ function App(): React.JSX.Element {
         <GmailPanel />
       </header>
 
-      <form className="add-form" onSubmit={handleAdd}>
-        <input placeholder="Company" value={company} onChange={(e) => setCompany(e.target.value)} />
-        <input placeholder="Role" value={role} onChange={(e) => setRole(e.target.value)} />
-        <input placeholder="Job URL (optional)" value={url} onChange={(e) => setUrl(e.target.value)} />
-        <button type="submit">Add job</button>
-      </form>
+      <nav className="tabs">
+        <button className={view === 'board' ? 'active' : ''} onClick={() => setView('board')}>
+          Board
+        </button>
+        <button className={view === 'inbox' ? 'active' : ''} onClick={() => setView('inbox')}>
+          Inbox
+        </button>
+      </nav>
 
-      <Stats apps={apps} />
+      {view === 'inbox' ? (
+        <Inbox />
+      ) : (
+        <>
+          <form className="add-form" onSubmit={handleAdd}>
+            <input
+              placeholder="Company"
+              value={company}
+              onChange={(e) => setCompany(e.target.value)}
+            />
+            <input placeholder="Role" value={role} onChange={(e) => setRole(e.target.value)} />
+            <input
+              placeholder="Job URL (optional)"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+            />
+            <button type="submit">Add job</button>
+          </form>
 
-      <input
-        className="search"
-        placeholder="Search company, role, notes…"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+          <Stats apps={apps} />
 
-      <DndContext onDragEnd={handleDragEnd}>
-        <div className="board">
-          {STATUSES.map((status) => {
-            const inColumn = shown.filter((a) => a.status === status)
-            return (
-              <Column key={status} status={status} count={inColumn.length}>
-                {inColumn.map((a) => (
-                  <JobCard
-                    key={a.id}
-                    job={a}
-                    statuses={STATUSES}
-                    onSave={updateJob}
-                    onDelete={handleDelete}
-                  />
-                ))}
-              </Column>
-            )
-          })}
-        </div>
-      </DndContext>
+          <input
+            className="search"
+            placeholder="Search company, role, notes…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+
+          <DndContext onDragEnd={handleDragEnd}>
+            <div className="board">
+              {STATUSES.map((status) => {
+                const inColumn = shown.filter((a) => a.status === status)
+                return (
+                  <Column key={status} status={status} count={inColumn.length}>
+                    {inColumn.map((a) => (
+                      <JobCard
+                        key={a.id}
+                        job={a}
+                        statuses={STATUSES}
+                        onSave={updateJob}
+                        onDelete={handleDelete}
+                      />
+                    ))}
+                  </Column>
+                )
+              })}
+            </div>
+          </DndContext>
+        </>
+      )}
     </div>
   )
 }

@@ -39,3 +39,34 @@ export type Application = typeof applications.$inferSelect
 
 // What you pass in to create a row (id, status and createdAt are optional)
 export type NewApplication = typeof applications.$inferInsert
+
+// The `emails` table: job-related Gmail messages (headers and preview only, not full bodies)
+export const emails = sqliteTable('emails', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+
+  // Gmail's own ids. gmailId is unique so the same email is never saved twice.
+  gmailId: text('gmail_id').notNull().unique(),
+  threadId: text('thread_id').notNull(),
+
+  // "from" is a reserved word in SQL, so the column is called from_addr
+  from: text('from_addr').notNull(),
+  subject: text('subject').notNull(),
+  snippet: text('snippet').notNull(), // Gmail's ~200-character preview
+
+  // When Gmail received it (ISO timestamp)
+  receivedAt: text('received_at').notNull(),
+
+  // Filled in by Phase 3 (AI): e.g. 'rejection', 'interview', and the job it belongs to
+  classification: text('classification'),
+  applicationId: integer('application_id').references(() => applications.id, {
+    onDelete: 'set null'
+  })
+})
+
+export type Email = typeof emails.$inferSelect
+
+// The `settings` table: simple key → value pairs, e.g. 'gmail.lastSyncAt' → '2026-11-30T15:00:00Z'
+export const settings = sqliteTable('settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull()
+})

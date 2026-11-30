@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
-import type { Application, NewApplication } from '../main/db/schema'
+import type { Application, Email, NewApplication } from '../main/db/schema'
 import type { GmailStatus } from '../main/gmail/auth'
 
 // The ONLY things the window is allowed to call. Each one sends a named request to main.
@@ -14,7 +14,10 @@ const api = {
 
   gmailStatus: (): Promise<GmailStatus> => ipcRenderer.invoke('gmail:status'),
   connectGmail: (): Promise<string> => ipcRenderer.invoke('gmail:connect'),
-  disconnectGmail: (): Promise<void> => ipcRenderer.invoke('gmail:disconnect')
+  disconnectGmail: (): Promise<void> => ipcRenderer.invoke('gmail:disconnect'),
+
+  syncGmail: (): Promise<number> => ipcRenderer.invoke('gmail:sync'),
+  listEmails: (): Promise<Email[]> => ipcRenderer.invoke('emails:list')
 }
 
 if (process.contextIsolated) {

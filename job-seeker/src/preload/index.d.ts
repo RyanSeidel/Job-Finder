@@ -1,5 +1,5 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
-import type { Application, NewApplication } from '../main/db/schema'
+import type { Application, Email, NewApplication } from '../main/db/schema'
 
 // Copied from main/gmail/auth.ts (importing it would pull googleapis into the window's type check)
 type GmailStatus = { connected: boolean; email?: string }
@@ -16,6 +16,9 @@ declare global {
       gmailStatus(): Promise<GmailStatus>
       connectGmail(): Promise<string> // resolves to the connected email address
       disconnectGmail(): Promise<void>
+
+      syncGmail(): Promise<number> // resolves to how many new emails were saved
+      listEmails(): Promise<Email[]>
     }
   }
 }

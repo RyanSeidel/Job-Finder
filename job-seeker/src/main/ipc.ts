@@ -3,6 +3,7 @@ import { eq, desc } from 'drizzle-orm'
 import { db } from './db'
 import { applications, type NewApplication } from './db/schema'
 import { connectGmail, disconnectGmail, gmailStatus } from './gmail/auth'
+import { listEmails, syncEmails } from './gmail/sync'
 
 //
 // This is the Answer requests for information
@@ -45,4 +46,8 @@ export function registerIpc(): void {
   ipcMain.handle('gmail:status', () => gmailStatus())
   ipcMain.handle('gmail:connect', () => connectGmail())
   ipcMain.handle('gmail:disconnect', () => disconnectGmail())
+
+  // Gmail: fetch new job emails, and list the saved ones
+  ipcMain.handle('gmail:sync', () => syncEmails())
+  ipcMain.handle('emails:list', () => listEmails())
 }
