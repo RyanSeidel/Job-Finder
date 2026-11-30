@@ -1,29 +1,30 @@
 import { useEffect, useState } from 'react'
-import type { Application, Status } from '../../main/db/schema'
+import { DndContext, type DragEndEvent } from '@dnd-kit/core'
+import type { Application, NewApplication, Status } from '../../main/db/schema'
+import Column from './components/Column'
+import JobCard from './components/JobCard'
+import Stats from './components/Stats'
 
-// Same list as schema.ts. It's copied (not imported) so database code isn't bundled into the window.
-// The `Status[]` type means TypeScript errors if this ever drifts from the schema.
+// Same list as schema.ts. Copied (not imported) so database code isn't bundled into the window.
 const STATUSES: Status[] = ['saved', 'applied', 'interviewing', 'offer', 'rejected', 'ghosted']
 
 function App(): React.JSX.Element {
-  // State: data that, when changed, makes React redraw the screen
   const [apps, setApps] = useState<Application[]>([])
   const [company, setCompany] = useState('')
   const [role, setRole] = useState('')
   const [url, setUrl] = useState('')
+  const [query, setQuery] = useState('')
 
-  // Reload the list from the database
   async function refresh(): Promise<void> {
     setApps(await window.api.listApplications())
   }
 
-  // Runs once when the app opens: load saved jobs
   useEffect(() => {
     window.api.listApplications().then(setApps)
   }, [])
 
   async function handleAdd(e: React.FormEvent): Promise<void> {
-    e.preventDefault() // stop the form from reloading the page (browser default)
+    e.preventDefault()
     if (!company.trim() || !role.trim()) return
     await window.api.createApplication({
       company: company.trim(),
@@ -36,8 +37,9 @@ function App(): React.JSX.Element {
     await refresh()
   }
 
-  async function changeStatus(id: number, status: Status): Promise<void> {
-    await window.api.updateApplication(id, { status })
+  // Used for both status changes and the edit form
+  async function updateJob(id: number, changes: Partial<NewApplication>): Promise<void> {
+    await window.api.updateApplication(id, changes)
     await refresh()
   }
 
@@ -46,6 +48,28 @@ function App(): React.JSX.Element {
     await window.api.deleteApplication(id)
     await refresh()
   }
+
+  // A card was dropped: over.id is the column's status, active.id is the job's id
+  async function handleDragEnd(event: DragEndEvent): Promise<void> {
+    const { active, over } = event
+    if (!over) return // dropped outside any column
+    const id = Number(active.id)
+    const newStatus = over.id as Status
+    const job = apps.find((a) => a.id === id)
+    if (!job || job.status === newStatus) return
+
+    // Move it on screen immediately, then save (avoids the card jumping back for a moment)
+    setApps((prev) => prev.map((a) => (a.id === id ? { ...a, status: newStatus } : a)))
+    await updateJob(id, { status: newStatus })
+  }
+
+  // Jobs matching the search box (company, role, or notes; case doesn't matter)
+  const q = query.trim().toLowerCase()
+  const shown = q
+    ? apps.filter((a) =>
+        [a.company, a.role, a.notes ?? ''].some((text) => text.toLowerCase().includes(q))
+      )
+    : apps
 
   return (
     <div>
@@ -58,44 +82,35 @@ function App(): React.JSX.Element {
         <button type="submit">Add job</button>
       </form>
 
-      <div className="board">
-        {STATUSES.map((status) => {
-          const inColumn = apps.filter((a) => a.status === status)
-          return (
-            <section key={status} className="column">
-              <h2>
-                {status} <span className="count">{inColumn.length}</span>
-              </h2>
+      <Stats apps={apps} />
 
-              {inColumn.map((a) => (
-                <div key={a.id} className="card">
-                  <strong>{a.company}</strong>
-                  <div>{a.role}</div>
-                  {a.appliedAt && <div className="count">Applied {a.appliedAt}</div>}
-                  {a.url && (
-                    <a href={a.url} target="_blank" rel="noreferrer">
-                      View posting
-                    </a>
-                  )}
-                  <div className="card-actions">
-                    <select
-                      value={a.status}
-                      onChange={(e) => changeStatus(a.id, e.target.value as Status)}
-                    >
-                      {STATUSES.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </select>
-                    <button onClick={() => handleDelete(a.id)}>Delete</button>
-                  </div>
-                </div>
-              ))}
-            </section>
-          )
-        })}
-      </div>
+      <input
+        className="search"
+        placeholder="Search company, role, notes…"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+
+      <DndContext onDragEnd={handleDragEnd}>
+        <div className="board">
+          {STATUSES.map((status) => {
+            const inColumn = shown.filter((a) => a.status === status)
+            return (
+              <Column key={status} status={status} count={inColumn.length}>
+                {inColumn.map((a) => (
+                  <JobCard
+                    key={a.id}
+                    job={a}
+                    statuses={STATUSES}
+                    onSave={updateJob}
+                    onDelete={handleDelete}
+                  />
+                ))}
+              </Column>
+            )
+          })}
+        </div>
+      </DndContext>
     </div>
   )
 }

@@ -28,7 +28,8 @@ export function registerIpc(): void {
     if (updates.status === 'applied' && !updates.appliedAt) {
       const current = db.select().from(applications).where(eq(applications.id, id)).get()
       if (current && !current.appliedAt) {
-        updates.appliedAt = new Date().toISOString().slice(0, 10)
+        // Local date as YYYY-MM-DD (toISOString would use UTC and can be off by a day)
+        updates.appliedAt = new Date().toLocaleDateString('en-CA')
       }
     }
 
