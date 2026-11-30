@@ -46,15 +46,17 @@ API keys and tokens stay in the main process. The UI talks to it through a typed
 Each phase leaves you with a usable app.
 
 ### Phase 1: Skeleton + manual tracker
-- [ ] Scaffold with `npm create @quick-start/electron` (React + TS), add Tailwind, shadcn, Drizzle, SQLite
-- [ ] Kanban board (drag between statuses), table view, add/edit form, search and filter
-- [ ] Dashboard: counts by status, applications per week
+- [x] Scaffold with `npm create @quick-start/electron` (React + TS), Drizzle, SQLite (app lives in `job-seeker/`)
+- [ ] Tailwind + shadcn styling (plain CSS for now)
+- [x] Kanban board with drag-and-drop between statuses, add/edit form, search
+- [ ] Table view
+- [x] Dashboard: summary tiles, applications per week
 
 ### Phase 2: Gmail integration
-- [ ] Google Cloud project, Gmail API enabled, OAuth client of type "Desktop app"
-- [ ] OAuth via the system browser and a localhost redirect; refresh token stored with `safeStorage`
-- [ ] Initial sync (`newer_than:90d` plus job keywords), then incremental `historyId` sync every 15 minutes
-- [ ] Inbox view
+- [x] Google Cloud project, Gmail API enabled, OAuth client of type "Desktop app"
+- [x] OAuth via the system browser and a localhost redirect; refresh token stored with `safeStorage`
+- [x] Initial sync (`newer_than:90d` plus job keywords), then incremental sync every 15 minutes (searches mail since the last sync instead of `historyId`, so the keyword filter still applies)
+- [x] Inbox view
 
 ### Phase 3: AI email classification
 - [ ] Local model with structured JSON output: `{category, company, role, confidence}`
