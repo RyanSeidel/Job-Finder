@@ -71,6 +71,7 @@ function App(): React.JSX.Element {
                 <div key={a.id} className="card">
                   <strong>{a.company}</strong>
                   <div>{a.role}</div>
+                  {a.appliedAt && <div className="count">Applied {a.appliedAt}</div>}
                   {a.url && (
                     <a href={a.url} target="_blank" rel="noreferrer">
                       View posting

@@ -21,9 +21,19 @@ export function registerIpc(): void {
   )
 
   // Change some fields of one application, e.g. { status: 'interviewing' }
-  ipcMain.handle('apps:update', (_event, id: number, changes: Partial<NewApplication>) =>
-    db.update(applications).set(changes).where(eq(applications.id, id)).returning().get()
-  )
+  ipcMain.handle('apps:update', (_event, id: number, changes: Partial<NewApplication>) => {
+    const updates = { ...changes }
+
+    // The first time a job moves to "applied", record today's date (YYYY-MM-DD)
+    if (updates.status === 'applied' && !updates.appliedAt) {
+      const current = db.select().from(applications).where(eq(applications.id, id)).get()
+      if (current && !current.appliedAt) {
+        updates.appliedAt = new Date().toISOString().slice(0, 10)
+      }
+    }
+
+    return db.update(applications).set(updates).where(eq(applications.id, id)).returning().get()
+  })
 
   // Delete one application
   ipcMain.handle('apps:delete', (_event, id: number) => {
