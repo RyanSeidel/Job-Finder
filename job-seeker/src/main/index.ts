@@ -3,6 +3,7 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { registerIpc } from './ipc'
+import { startScheduler } from './scheduler'
 
 function createWindow(): void {
   // Create the browser window.
@@ -57,6 +58,9 @@ app.whenReady().then(() => {
   registerIpc()
   createWindow()
 
+  // Background jobs: Gmail sync now and every 15 minutes
+  startScheduler()
+
   app.on('activate', function () {
     // On macOS it's common to re-create a window in the app when the
     // dock icon is clicked and there are no other windows open.
@@ -72,6 +76,3 @@ app.on('window-all-closed', () => {
     app.quit()
   }
 })
-
-
-

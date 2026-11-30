@@ -1,7 +1,14 @@
 import { sqliteTable, integer, text } from 'drizzle-orm/sqlite-core'
 
-// Every status a job can be in. 
-export const STATUSES = ['saved', 'applied', 'interviewing', 'offer', 'rejected', 'ghosted'] as const
+// Every status a job can be in.
+export const STATUSES = [
+  'saved',
+  'applied',
+  'interviewing',
+  'offer',
+  'rejected',
+  'ghosted'
+] as const
 
 // The type "one of the six statuses above", e.g. 'applied'
 export type Status = (typeof STATUSES)[number]

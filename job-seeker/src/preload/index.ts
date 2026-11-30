@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import type { Application, Email, NewApplication } from '../main/db/schema'
 import type { GmailStatus } from '../main/gmail/auth'
@@ -17,7 +17,16 @@ const api = {
   disconnectGmail: (): Promise<void> => ipcRenderer.invoke('gmail:disconnect'),
 
   syncGmail: (): Promise<number> => ipcRenderer.invoke('gmail:sync'),
-  listEmails: (): Promise<Email[]> => ipcRenderer.invoke('emails:list')
+  listEmails: (): Promise<Email[]> => ipcRenderer.invoke('emails:list'),
+  gmailLastSync: (): Promise<string | null> => ipcRenderer.invoke('gmail:lastSync'),
+
+  // Main → window: called after every sync (manual or background).
+  // Returns a function that stops listening (React calls it when the Inbox closes).
+  onEmailsUpdated: (callback: (count: number) => void): (() => void) => {
+    const listener = (_event: IpcRendererEvent, count: number): void => callback(count)
+    ipcRenderer.on('emails:updated', listener)
+    return () => ipcRenderer.removeListener('emails:updated', listener)
+  }
 }
 
 if (process.contextIsolated) {

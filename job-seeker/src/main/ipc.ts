@@ -3,7 +3,8 @@ import { eq, desc } from 'drizzle-orm'
 import { db } from './db'
 import { applications, type NewApplication } from './db/schema'
 import { connectGmail, disconnectGmail, gmailStatus } from './gmail/auth'
-import { listEmails, syncEmails } from './gmail/sync'
+import { getLastSyncAt, listEmails, syncEmails } from './gmail/sync'
+import { deleteSetting } from './db/settings'
 
 //
 // This is the Answer requests for information
@@ -44,10 +45,19 @@ export function registerIpc(): void {
 
   // Gmail: is it connected (and as whom), sign in, sign out
   ipcMain.handle('gmail:status', () => gmailStatus())
-  ipcMain.handle('gmail:connect', () => connectGmail())
-  ipcMain.handle('gmail:disconnect', () => disconnectGmail())
+  ipcMain.handle('gmail:connect', async () => {
+    const email = await connectGmail()
+    // Start the first sync right away, in the background (don't make the window wait)
+    syncEmails().catch((error) => console.error('First Gmail sync failed:', error))
+    return email
+  })
+  ipcMain.handle('gmail:disconnect', () => {
+    disconnectGmail()
+    deleteSetting('gmail.lastSyncAt') // so reconnecting does a full 90-day sync again
+  })
 
-  // Gmail: fetch new job emails, and list the saved ones
+  // Gmail: fetch new job emails, list the saved ones, and when the last sync happened
   ipcMain.handle('gmail:sync', () => syncEmails())
   ipcMain.handle('emails:list', () => listEmails())
+  ipcMain.handle('gmail:lastSync', () => getLastSyncAt())
 }

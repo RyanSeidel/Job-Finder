@@ -9,20 +9,29 @@ function senderName(from: string): string {
 // Job-related emails pulled from Gmail
 export default function Inbox(): React.JSX.Element {
   const [list, setList] = useState<Email[]>([])
+  const [lastSync, setLastSync] = useState<string | null>(null)
   const [syncing, setSyncing] = useState(false)
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    window.api.listEmails().then(setList)
+    // Load saved emails and the last sync time
+    function load(): void {
+      window.api.listEmails().then(setList)
+      window.api.gmailLastSync().then(setLastSync)
+    }
+    load()
+
+    // Reload whenever a sync finishes, including the 15-minute background one.
+    // Returning the "stop listening" function lets React clean up when you leave the Inbox tab.
+    return window.api.onEmailsUpdated(load)
   }, [])
 
   async function sync(): Promise<void> {
     setSyncing(true)
     setMessage('')
     try {
-      const count = await window.api.syncGmail()
+      const count = await window.api.syncGmail() // the list reloads via onEmailsUpdated
       setMessage(count === 0 ? 'No new emails.' : `${count} new email${count === 1 ? '' : 's'}.`)
-      setList(await window.api.listEmails())
     } catch (e) {
       const text = e instanceof Error ? e.message : String(e)
       setMessage(text.replace(/^.*Error: /, ''))
@@ -37,7 +46,12 @@ export default function Inbox(): React.JSX.Element {
         <button onClick={sync} disabled={syncing}>
           {syncing ? 'Syncing…' : 'Sync Gmail'}
         </button>
-        <span className="count">{message}</span>
+        <span className="count">
+          {lastSync
+            ? `Last synced ${new Date(lastSync).toLocaleString()} · syncs every 15 minutes`
+            : 'Not synced yet'}
+        </span>
+        <span>{message}</span>
       </div>
 
       {list.length === 0 ? (

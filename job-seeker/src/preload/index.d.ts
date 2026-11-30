@@ -19,6 +19,8 @@ declare global {
 
       syncGmail(): Promise<number> // resolves to how many new emails were saved
       listEmails(): Promise<Email[]>
+      gmailLastSync(): Promise<string | null> // ISO time of the last sync, or null if never
+      onEmailsUpdated(callback: (count: number) => void): () => void // returns "stop listening"
     }
   }
 }
