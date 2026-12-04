@@ -1,4 +1,4 @@
-import { sqliteTable, integer, text } from 'drizzle-orm/sqlite-core'
+import { sqliteTable, integer, real, text } from 'drizzle-orm/sqlite-core'
 
 // Every status a job can be in.
 export const STATUSES = [
@@ -47,6 +47,18 @@ export type Application = typeof applications.$inferSelect
 // What you pass in to create a row (id, status and createdAt are optional)
 export type NewApplication = typeof applications.$inferInsert
 
+// Every kind of job email we recognize
+export const CATEGORIES = [
+  'confirmation', // "Thanks for applying"
+  'rejection', // "Unfortunately…"
+  'interview', // "Let's schedule a call"
+  'offer', // "We're pleased to offer you…"
+  'recruiter', // A recruiter reaching out first
+  'other' // Job-related, but none of the above
+] as const
+
+export type Category = (typeof CATEGORIES)[number]
+
 // The `emails` table: job-related Gmail messages (headers and preview only, not full bodies)
 export const emails = sqliteTable('emails', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -63,8 +75,21 @@ export const emails = sqliteTable('emails', {
   // When Gmail received it (ISO timestamp)
   receivedAt: text('received_at').notNull(),
 
-  // Filled in by Phase 3 (AI): e.g. 'rejection', 'interview', and the job it belongs to
-  classification: text('classification'),
+  // What kind of email this is, e.g. 'rejection' or 'interview'. Empty (null) = not classified yet.
+  classification: text('classification', { enum: CATEGORIES }),
+
+  // Which company and job it's about, if known (the AI fills these in from Step 2 on)
+  company: text('company'),
+  role: text('role'),
+
+  // How sure the classifier is, from 0 to 1. Keyword rules are treated as fairly sure (0.9).
+  confidence: real('confidence'),
+
+  // When this email was used to create or update a job card. Set even if you later delete
+  // that card, so the app doesn't keep re-creating cards you removed.
+  linkedAt: text('linked_at'),
+
+  // The job this email belongs to
   applicationId: integer('application_id').references(() => applications.id, {
     onDelete: 'set null'
   })

@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Email } from '../../../main/db/schema'
-
-// "Acme Careers <jobs@acme.com>" → "Acme Careers"
-function senderName(from: string): string {
-  return from.replace(/<.*>/, '').replace(/"/g, '').trim() || from
-}
+import { gmailLink, senderName } from '../lib/email'
 
 // Job-related emails pulled from Gmail
 export default function Inbox(): React.JSX.Element {
@@ -62,16 +58,18 @@ export default function Inbox(): React.JSX.Element {
             <li key={e.id} className="email">
               <div className="email-top">
                 <strong>{senderName(e.from)}</strong>
-                <span className="count">{new Date(e.receivedAt).toLocaleDateString()}</span>
+                <span className="email-meta">
+                  {/* The class (e.g. "badge interview") picks the badge's color in main.css */}
+                  <span className={`badge ${e.classification ?? 'unclassified'}`}>
+                    {e.classification ?? 'unclassified'}
+                  </span>
+                  <span className="count">{new Date(e.receivedAt).toLocaleDateString()}</span>
+                </span>
               </div>
               <div>{e.subject}</div>
               <div className="count">{e.snippet}</div>
               {/* Opens this email in Gmail in your normal browser */}
-              <a
-                href={`https://mail.google.com/mail/u/0/#all/${e.gmailId}`}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href={gmailLink(e.gmailId)} target="_blank" rel="noreferrer">
                 Open in Gmail
               </a>
             </li>

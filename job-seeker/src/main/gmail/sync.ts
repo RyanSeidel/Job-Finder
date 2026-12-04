@@ -4,6 +4,7 @@ import { desc, inArray } from 'drizzle-orm'
 import { db } from '../db'
 import { emails, type Email } from '../db/schema'
 import { getSetting, setSetting } from '../db/settings'
+import { processPendingEmails } from '../ai/process'
 import { getGmailClient } from './auth'
 
 const LAST_SYNC_KEY = 'gmail.lastSyncAt'
@@ -103,6 +104,9 @@ async function doSync(): Promise<number> {
         .run()
     }
   }
+
+  // Label the new emails and turn them into job cards on the board
+  processPendingEmails()
 
   // Remember when this sync started, so the next one only looks at newer mail
   setSetting(LAST_SYNC_KEY, startedAt)

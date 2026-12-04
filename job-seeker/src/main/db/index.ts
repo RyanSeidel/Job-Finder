@@ -47,5 +47,23 @@ sqlite.exec(`
   );
 `)
 
+// Migrations: columns added after a table was first created.
+// "CREATE TABLE IF NOT EXISTS" skips tables that already exist, so it never adds new
+// columns to your existing database file. Instead, we look at which columns the table has
+// and add any that are missing. Safe to run on every start: it only does something once.
+function addColumnIfMissing(table: string, column: string, type: string): void {
+  // PRAGMA table_info lists a table's columns, one row each, with the name in `name`
+  const columns = sqlite.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]
+  if (!columns.some((c) => c.name === column)) {
+    sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`)
+  }
+}
+
+// Phase 3: what the classifier learned about each email
+addColumnIfMissing('emails', 'company', 'TEXT')
+addColumnIfMissing('emails', 'role', 'TEXT')
+addColumnIfMissing('emails', 'confidence', 'REAL') // REAL = a decimal number, e.g. 0.9
+addColumnIfMissing('emails', 'linked_at', 'TEXT')
+
 // The Drizzle wrapper: the rest of the app uses `db` to read and write
 export const db = drizzle(sqlite, { schema })

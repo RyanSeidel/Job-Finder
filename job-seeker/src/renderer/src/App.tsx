@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { DndContext, type DragEndEvent } from '@dnd-kit/core'
 import type { Application, NewApplication, Status } from '../../main/db/schema'
 import Column from './components/Column'
+import EmailSummary from './components/EmailSummary'
 import GmailPanel from './components/GmailPanel'
 import Inbox from './components/Inbox'
 import JobCard from './components/JobCard'
@@ -23,7 +24,12 @@ function App(): React.JSX.Element {
   }
 
   useEffect(() => {
-    window.api.listApplications().then(setApps)
+    const load = (): void => {
+      window.api.listApplications().then(setApps)
+    }
+    load()
+    // A Gmail sync can add or move job cards, so reload the board after each one
+    return window.api.onEmailsUpdated(load)
   }, [])
 
   async function handleAdd(e: React.FormEvent): Promise<void> {
@@ -110,6 +116,7 @@ function App(): React.JSX.Element {
           </form>
 
           <Stats apps={apps} />
+          <EmailSummary />
 
           <input
             className="search"

@@ -1,5 +1,6 @@
 import { getGmailClient } from '../gmail/auth'
 import { syncEmails } from '../gmail/sync'
+import { processPendingEmails } from '../ai/process'
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000
 
@@ -17,6 +18,11 @@ async function backgroundSync(): Promise<void> {
 
 // Called once when the app starts: sync now, then every 15 minutes while the app is open
 export function startScheduler(): void {
+  // Handle emails saved earlier that haven't been labeled or put on the board yet
+  // (works even without Gmail connected)
+  const linked = processPendingEmails()
+  if (linked > 0) console.log(`Updated the board from ${linked} saved email(s)`)
+
   backgroundSync()
   setInterval(backgroundSync, FIFTEEN_MINUTES)
 }

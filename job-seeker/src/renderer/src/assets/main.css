@@ -70,3 +70,26 @@ textarea { padding: 6px 10px; border-radius: 6px; border: 1px solid #444; backgr
 .email { background: #1a1a1c; border-radius: 8px; padding: 10px; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
 .email-top { display: flex; justify-content: space-between; gap: 8px; }
 .email a { font-size: 12px; }
+.email-meta { display: flex; align-items: center; gap: 8px; }
+
+/* Email category badges: a small colored pill */
+.badge { font-size: 11px; padding: 1px 8px; border-radius: 999px; text-transform: capitalize; background: #333; color: #ddd; }
+.badge.confirmation { background: #1e3a5f; color: #9cc8ff; }
+.badge.interview { background: #4a3b0f; color: #ffd76a; }
+.badge.offer { background: #1f4a2a; color: #8ee6a5; }
+.badge.rejection { background: #4a1f22; color: #ff9da3; }
+.badge.recruiter { background: #3b2a55; color: #cdb2ff; }
+/* Dashboard: email activity panel */
+.email-summary { background: #1a1a1c; border-radius: 8px; padding: 10px; margin-bottom: 20px; }
+.email-summary h2 { font-size: 14px; margin-bottom: 8px; }
+.email-summary h3 { font-size: 13px; margin: 12px 0 6px; opacity: 0.8; }
+.email-tiles { display: flex; gap: 8px; flex-wrap: wrap; }
+.email-tile { min-width: 120px; background: #232326; border-left: 4px solid #555; }
+.email-tile.confirmation { border-left-color: #9cc8ff; }
+.email-tile.interview { border-left-color: #ffd76a; }
+.email-tile.rejection { border-left-color: #ff9da3; }
+.email-tile.offer { border-left-color: #8ee6a5; }
+.attention-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.attention-list li { display: flex; align-items: center; gap: 8px; }
+.attention-list a { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
+.badge.unclassified { background: transparent; color: #888; border: 1px dashed #555; }
